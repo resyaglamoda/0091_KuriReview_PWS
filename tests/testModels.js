@@ -4,6 +4,8 @@ const Genre = require("../models/genre.model");
 const Studio = require("../models/studio.model");
 const Anime = require("../models/anime.model");
 const User = require("../models/user.model");
+const Review = require("../models/review.model");
+const WatchlistItem = require("../models/watchlist.model");
 
 const testModels = async () => {
     try {
@@ -33,8 +35,21 @@ const testModels = async () => {
         console.log("User Model: SUCCESS");
         console.log("Total users:", await User.count());
 
+        // Test Review
+        await Review.findAll({ limit: 1 });
+        console.log("Review Model: SUCCESS");
+        console.log("Total reviews:", await Review.count());
+
+        // Test Watchlist
+        await WatchlistItem.findAll({ limit: 1 });
+        console.log("Watchlist Model: SUCCESS");
+        console.log(
+            "Total watchlist items:",
+            await WatchlistItem.count()
+        );
+
         console.log("================================");
-        console.log("ALL MODELS PASSED");
+        console.log("ALL 6 MODELS PASSED");
         console.log("================================");
 
     } catch (error) {
