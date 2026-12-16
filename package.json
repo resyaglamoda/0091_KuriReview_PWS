@@ -1,0 +1,21 @@
+{
+  "name": "kurireviewpws",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/resyaglamoda/0091_KuriReview_PWS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/resyaglamoda/0091_KuriReview_PWS/issues"
+  },
+  "homepage": "https://github.com/resyaglamoda/0091_KuriReview_PWS#readme"
+}
