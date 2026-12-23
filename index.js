@@ -1,8 +1,12 @@
+
 require("dotenv").config({ quiet: true });
 
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+
+const { sequelize } = require("./models");
+const authRoutes = require("./routes/auth.routes");
 
 const app = express();
 
@@ -55,6 +59,12 @@ app.get("/api/health", (req, res) => {
 });
 
 // ============================================
+// AUTHENTICATION ROUTES
+// ============================================
+
+app.use("/api/auth", authRoutes);
+
+// ============================================
 // NOT FOUND HANDLER
 // ============================================
 
@@ -71,6 +81,10 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
     console.error(err.message);
+
+    if (res.headersSent) {
+        return next(err);
+    }
 
     const status = err.status >= 400 && err.status < 600
         ? err.status
@@ -90,14 +104,29 @@ app.use((err, req, res, next) => {
 // START SERVER
 // ============================================
 
+async function startServer() {
+    try {
+        await sequelize.authenticate();
+
+        console.log("================================");
+        console.log("PostgreSQL connection successful");
+
+        app.listen(PORT, () => {
+            console.log("KuriReview REST API");
+            console.log(`Server running on port ${PORT}`);
+            console.log(`URL: http://localhost:${PORT}`);
+            console.log("================================");
+        });
+
+    } catch (error) {
+        console.error("Failed to start KuriReview API");
+        console.error(error.message);
+        process.exit(1);
+    }
+}
+
 if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log("================================");
-        console.log("KuriReview REST API");
-        console.log(`Server running on port ${PORT}`);
-        console.log(`URL: http://localhost:${PORT}`);
-        console.log("================================");
-    });
+    startServer();
 }
 
 module.exports = app;
