@@ -1,9 +1,22 @@
+const { Op } = require("sequelize");
 const { Genre, Anime } = require("../models");
 
-// GET ALL GENRES
+// ============================================
+// GET ALL GENRES AND SEARCH
+// ============================================
+
 exports.getAll = async (req, res, next) => {
     try {
+        const where = {};
+
+        if (req.query.search) {
+            where.name = {
+                [Op.iLike]: `%${req.query.search}%`
+            };
+        }
+
         const genres = await Genre.findAll({
+            where,
             order: [["name", "ASC"]]
         });
 
@@ -17,7 +30,10 @@ exports.getAll = async (req, res, next) => {
     }
 };
 
+// ============================================
 // GET GENRE BY ID
+// ============================================
+
 exports.getById = async (req, res, next) => {
     try {
         const genre = await Genre.findByPk(req.params.id);
@@ -38,7 +54,10 @@ exports.getById = async (req, res, next) => {
     }
 };
 
+// ============================================
 // CREATE GENRE
+// ============================================
+
 exports.create = async (req, res, next) => {
     try {
         const { name, description } = req.body;
@@ -65,7 +84,10 @@ exports.create = async (req, res, next) => {
     }
 };
 
+// ============================================
 // UPDATE GENRE
+// ============================================
+
 exports.update = async (req, res, next) => {
     try {
         const genre = await Genre.findByPk(req.params.id);
@@ -79,7 +101,10 @@ exports.update = async (req, res, next) => {
 
         const { name, description } = req.body;
 
-        await genre.update({ name, description });
+        await genre.update({
+            name,
+            description
+        });
 
         return res.status(200).json({
             success: true,
@@ -98,7 +123,10 @@ exports.update = async (req, res, next) => {
     }
 };
 
+// ============================================
 // DELETE GENRE
+// ============================================
+
 exports.remove = async (req, res, next) => {
     try {
         const genre = await Genre.findByPk(req.params.id);
@@ -111,7 +139,9 @@ exports.remove = async (req, res, next) => {
         }
 
         const totalAnime = await Anime.count({
-            where: { genre_id: genre.genre_id }
+            where: {
+                genre_id: genre.genre_id
+            }
         });
 
         if (totalAnime > 0) {

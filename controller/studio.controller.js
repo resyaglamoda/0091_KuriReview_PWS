@@ -1,8 +1,22 @@
+const { Op } = require("sequelize");
 const { Studio } = require("../models");
+
+// ============================================
+// GET ALL STUDIOS AND SEARCH
+// ============================================
 
 exports.getAll = async (req, res, next) => {
     try {
+        const where = {};
+
+        if (req.query.search) {
+            where.name = {
+                [Op.iLike]: `%${req.query.search}%`
+            };
+        }
+
         const studios = await Studio.findAll({
+            where,
             order: [["name", "ASC"]]
         });
 
@@ -15,6 +29,10 @@ exports.getAll = async (req, res, next) => {
         next(error);
     }
 };
+
+// ============================================
+// GET STUDIO BY ID
+// ============================================
 
 exports.getById = async (req, res, next) => {
     try {
@@ -35,6 +53,10 @@ exports.getById = async (req, res, next) => {
         next(error);
     }
 };
+
+// ============================================
+// CREATE STUDIO
+// ============================================
 
 exports.create = async (req, res, next) => {
     try {
@@ -58,6 +80,10 @@ exports.create = async (req, res, next) => {
         next(error);
     }
 };
+
+// ============================================
+// UPDATE STUDIO
+// ============================================
 
 exports.update = async (req, res, next) => {
     try {
@@ -90,6 +116,10 @@ exports.update = async (req, res, next) => {
         next(error);
     }
 };
+
+// ============================================
+// DELETE STUDIO
+// ============================================
 
 exports.remove = async (req, res, next) => {
     try {

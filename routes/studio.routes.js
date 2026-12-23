@@ -1,4 +1,5 @@
 const express = require("express");
+const { query } = require("express-validator");
 
 const controller = require("../controller/studio.controller");
 const authenticate = require("../middleware/auth.middleware");
@@ -12,7 +13,21 @@ const {
 
 const router = express.Router();
 
-router.get("/", controller.getAll);
+// GET ALL STUDIOS AND SEARCH
+
+router.get(
+    "/",
+    query("search")
+        .optional()
+        .isString()
+        .bail()
+        .trim()
+        .isLength({ max: 120 }),
+    validate,
+    controller.getAll
+);
+
+// GET STUDIO BY ID
 
 router.get(
     "/:id",
@@ -20,6 +35,8 @@ router.get(
     validate,
     controller.getById
 );
+
+// CREATE STUDIO
 
 router.post(
     "/",
@@ -30,6 +47,8 @@ router.post(
     controller.create
 );
 
+// UPDATE STUDIO
+
 router.put(
     "/:id",
     authenticate,
@@ -39,6 +58,8 @@ router.put(
     validate,
     controller.update
 );
+
+// DELETE STUDIO
 
 router.delete(
     "/:id",
