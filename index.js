@@ -1,4 +1,3 @@
-
 require("dotenv").config({ quiet: true });
 
 const express = require("express");
@@ -6,16 +5,17 @@ const cors = require("cors");
 const helmet = require("helmet");
 
 const { sequelize } = require("./models");
+
 const authRoutes = require("./routes/auth.routes");
+const genreRoutes = require("./routes/genre.routes");
+const studioRoutes = require("./routes/studio.routes");
+const animeRoutes = require("./routes/anime.routes");
 
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-// ============================================
-// KONFIGURASI MIDDLEWARE
-// ============================================
-
+// MIDDLEWARE
 app.disable("x-powered-by");
 
 app.use(helmet());
@@ -33,10 +33,7 @@ app.use(express.urlencoded({
     limit: "100kb"
 }));
 
-// ============================================
 // ROOT ENDPOINT
-// ============================================
-
 app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
@@ -45,10 +42,7 @@ app.get("/", (req, res) => {
     });
 });
 
-// ============================================
 // HEALTH CHECK
-// ============================================
-
 app.get("/api/health", (req, res) => {
     res.status(200).json({
         success: true,
@@ -58,16 +52,13 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// ============================================
-// AUTHENTICATION ROUTES
-// ============================================
-
+// API ROUTES
 app.use("/api/auth", authRoutes);
+app.use("/api/genres", genreRoutes);
+app.use("/api/studios", studioRoutes);
+app.use("/api/anime", animeRoutes);
 
-// ============================================
 // NOT FOUND HANDLER
-// ============================================
-
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -75,15 +66,33 @@ app.use((req, res) => {
     });
 });
 
-// ============================================
 // GLOBAL ERROR HANDLER
-// ============================================
-
 app.use((err, req, res, next) => {
     console.error(err.message);
 
     if (res.headersSent) {
         return next(err);
+    }
+
+    if (err.name === "SequelizeUniqueConstraintError") {
+        return res.status(409).json({
+            success: false,
+            message: "Data already exists"
+        });
+    }
+
+    if (err.name === "SequelizeValidationError") {
+        return res.status(400).json({
+            success: false,
+            message: "Database validation failed"
+        });
+    }
+
+    if (err.name === "SequelizeForeignKeyConstraintError") {
+        return res.status(409).json({
+            success: false,
+            message: "Related data constraint violation"
+        });
     }
 
     const status = err.status >= 400 && err.status < 600
@@ -100,10 +109,7 @@ app.use((err, req, res, next) => {
     });
 });
 
-// ============================================
 // START SERVER
-// ============================================
-
 async function startServer() {
     try {
         await sequelize.authenticate();
