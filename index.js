@@ -10,12 +10,14 @@ const authRoutes = require("./routes/auth.routes");
 const genreRoutes = require("./routes/genre.routes");
 const studioRoutes = require("./routes/studio.routes");
 const animeRoutes = require("./routes/anime.routes");
+const reviewRoutes = require("./routes/review.routes");
+const watchlistRoutes = require("./routes/watchlist.routes");
+const adminRoutes = require("./routes/admin.routes");
+const chatbotRoutes = require("./routes/chatbot.routes");
 
 const app = express();
-
 const PORT = process.env.PORT || 3000;
 
-// MIDDLEWARE
 app.disable("x-powered-by");
 
 app.use(helmet());
@@ -33,32 +35,47 @@ app.use(express.urlencoded({
     limit: "100kb"
 }));
 
-// ROOT ENDPOINT
 app.get("/", (req, res) => {
-    res.status(200).json({
+    res.json({
         success: true,
         message: "Welcome to KuriReview REST API",
         version: "1.0.0"
     });
 });
 
-// HEALTH CHECK
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "KuriReview API is running",
-        status: "healthy",
-        timestamp: new Date().toISOString()
-    });
+app.get("/api/health", async (req, res) => {
+    try {
+        await sequelize.authenticate();
+
+        res.json({
+            success: true,
+            message: "KuriReview API is running",
+            status: "healthy",
+            database: "connected",
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        res.status(503).json({
+            success: false,
+            status: "unhealthy",
+            database: "disconnected"
+        });
+    }
 });
 
 // API ROUTES
+
 app.use("/api/auth", authRoutes);
 app.use("/api/genres", genreRoutes);
 app.use("/api/studios", studioRoutes);
 app.use("/api/anime", animeRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/watchlist", watchlistRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/chatbot", chatbotRoutes);
 
 // NOT FOUND HANDLER
+
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -67,8 +84,9 @@ app.use((req, res) => {
 });
 
 // GLOBAL ERROR HANDLER
+
 app.use((err, req, res, next) => {
-    console.error(err.message);
+    console.error(err.name, err.message);
 
     if (res.headersSent) {
         return next(err);
@@ -95,7 +113,9 @@ app.use((err, req, res, next) => {
         });
     }
 
-    const status = err.status >= 400 && err.status < 600
+    const status = Number.isInteger(err.status)
+        && err.status >= 400
+        && err.status < 600
         ? err.status
         : 500;
 
@@ -110,6 +130,7 @@ app.use((err, req, res, next) => {
 });
 
 // START SERVER
+
 async function startServer() {
     try {
         await sequelize.authenticate();
@@ -123,7 +144,6 @@ async function startServer() {
             console.log(`URL: http://localhost:${PORT}`);
             console.log("================================");
         });
-
     } catch (error) {
         console.error("Failed to start KuriReview API");
         console.error(error.message);
