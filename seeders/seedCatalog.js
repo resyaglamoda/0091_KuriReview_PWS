@@ -106,9 +106,19 @@ const seedCatalog = async () => {
             "SELECT current_database() AS name"
         );
 
-        if (rows[0].name !== "kurireview_pws") {
+        const isLocal =
+            rows[0].name === "kurireview_pws" &&
+            ["localhost", "127.0.0.1"].includes(process.env.DB_HOST);
+
+        const isSupabase =
+            rows[0].name === "postgres" &&
+            process.env.DB_HOST === "aws-1-eu-west-1.pooler.supabase.com" &&
+            process.env.DB_USER === "postgres.wvxiorbjfkgontyczxmk" &&
+            process.env.DB_SSL === "true";
+
+        if (!isLocal && !isSupabase) {
             throw new Error(
-                "Seeder hanya boleh dijalankan pada database kurireview_pws"
+                "Seeder hanya boleh dijalankan pada database KuriReview yang diizinkan"
             );
         }
 
