@@ -3,6 +3,8 @@ require("dotenv").config({ quiet: true });
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./config/swagger");
 
 const { sequelize } = require("./models");
 
@@ -20,7 +22,28 @@ const PORT = process.env.PORT || 3000;
 
 app.disable("x-powered-by");
 
-app.use(helmet());
+const defaultHelmet = helmet();
+
+const swaggerHelmet = helmet({
+    contentSecurityPolicy: {
+        directives: {
+            scriptSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            imgSrc: ["'self'", "data:"]
+        }
+    }
+});
+
+app.use((req, res, next) => {
+    if (
+        req.path === "/api-docs" ||
+        req.path.startsWith("/api-docs/")
+    ) {
+        return swaggerHelmet(req, res, next);
+    }
+
+    return defaultHelmet(req, res, next);
+});
 
 app.use(cors({
     origin: false
@@ -62,6 +85,44 @@ app.get("/api/health", async (req, res) => {
         });
     }
 });
+
+// ============================================
+// SWAGGER API DOCUMENTATION
+// ============================================
+
+app.get("/api-docs.json", (req, res) => {
+    res.json(swaggerSpec);
+});
+
+app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec, {
+        customSiteTitle: "KuriReview API Documentation",
+
+        customCss: `
+            .swagger-ui .topbar {
+                display: none;
+            }
+
+            .swagger-ui .info .title {
+                color: #4338ca;
+            }
+
+            .swagger-ui .opblock {
+                border-radius: 8px;
+            }
+        `,
+
+        swaggerOptions: {
+            persistAuthorization: false,
+            docExpansion: "none",
+            filter: true,
+            displayRequestDuration: true,
+            defaultModelsExpandDepth: 1
+        }
+    })
+);
 
 // API ROUTES
 
