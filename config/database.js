@@ -1,6 +1,7 @@
 require("dotenv").config({ quiet: true });
 
 const { Sequelize } = require("sequelize");
+const pg = require("pg");
 
 const sslEnabled = process.env.DB_SSL === "true";
 
@@ -24,6 +25,7 @@ const sequelize = new Sequelize(
         host: process.env.DB_HOST,
         port: Number(process.env.DB_PORT || 5432),
         dialect: "postgres",
+        dialectModule: pg,
         logging: false,
 
         dialectOptions: sslEnabled
